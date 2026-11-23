@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* This game is responsive: a computer sees it
+   on our MacBook, a phone opens the game itself full screen. ?laptop keeps the laptop on a phone; ?v= goes with it. */
+{const q=new URLSearchParams(location.search),ua=navigator.userAgent||'';
+ const phone=(navigator.userAgentData&&navigator.userAgentData.mobile)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile Safari/i.test(ua)&&!/iPad|Tablet/i.test(ua);
+ if(phone&&!q.has('laptop')&&!q.has('desktop')){const v=q.get('v');location.replace('mock.html'+(v?'?v='+encodeURIComponent(v):''));}}</script>
+<meta name="robots" content="noindex,nofollow">
+<title>iion · LEGO Star Wars: Jungle Temple</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../shared/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="../../shared/favicon-64.png"><link rel="apple-touch-icon" href="../../shared/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../shared/page.css?v=11">
+<link rel="stylesheet" href="../../shared/laptop.css?v=5">
+<style>.laptop .screen iframe{pointer-events:auto}   /* a game to play, not a video to watch */
+/* no rounded clipping around the game: the game's soft-edge blur layers are masked, and Chrome drops those masks under a rounded
+   overflow:hidden ancestor, blurring the whole picture (found by the pipeline session, 2026-11-12). The game fills the screen exactly,
+   so nothing needs clipping; the screen's ~1% corner rounding goes square inside the black bezel. */
+.laptop .bezel,.laptop .screen{overflow:visible}
+.laptop .screen{border-radius:0}</style>
+</head>
+<body>
+<nav class="nav"><img src="../../shared/iion-logo.png?v=2" alt="iion"></nav>
+
+<section class="hero">
+  <div class="eyebrow">Playable · LEGO Star Wars</div>
+  <h1>Jungle Temple</h1>
+  <p>A 3D adventure playable: slice the vines, lift the holocron, and outrun the temple beast.</p>
+</section>
+
+<section class="stage">
+  <div class="laptop">
+    <div class="lid"><div class="bezel">
+      <div class="screen">
+        <!-- the game as built by the Bespoke v2 pipeline (single file, unchanged); responsive, so it fills the 16:10 screen -->
+        <iframe src="mock.html" title="LEGO Star Wars Jungle Temple playable" allow="autoplay; fullscreen"></iframe><script>{const v=new URLSearchParams(location.search).get("v"),f=document.currentScript.previousElementSibling;if(v&&f&&f.tagName==="IFRAME")f.src=f.getAttribute("src")+"?v="+encodeURIComponent(v);}</script>
+        <div class="glass"></div>
+      </div>
+      <i class="cam"></i>
+    </div></div>
+    <div class="base"></div>
+    <div class="floor"></div>
+  </div>
+</section>
+
+<script src="../../shared/theme.js?v=6"></script>
+</body>
+</html>
