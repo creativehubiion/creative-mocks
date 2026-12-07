@@ -264,7 +264,6 @@ const flightLevel = {
     "respawnDelayMs": 1200,
     "bumpS": 0.9,
     "bumpCost": 2,
-    "idleDemoMs": 2000,
     "payMs": 2450,
     "flightRate": 1.1,
     "landingMs": 1050,
@@ -958,7 +957,7 @@ function reset() {
   activePointer = null;
   unit.querySelectorAll('.toast').forEach(el => el.remove());
   $('banner').classList.remove('show');
-  S = { mode: 'hook', hookAt: performance.now(), stateAt: 0, auto: false, holding: false, returnElapsed: null, last: performance.now(), trail: [], crash: null, impact: null };
+  S = { mode: 'hook', stateAt: 0, auto: false, holding: false, returnElapsed: null, last: performance.now(), trail: [], crash: null, impact: null };
   R = newRun(); R.vy = 0; R.y = CFG.start;
   $('hook').hidden = false; const h = $('hand'); h.hidden = false; h.className = 'hand pulse'; h.style.left = '50%'; h.style.top = '72cqw';
   $('pay').hidden = $('end').hidden = $('hud').hidden = $('skills').hidden = $('tapPlay').hidden = true; $('year').textContent = copy.year + ' 1';
@@ -1015,7 +1014,6 @@ function tick(dt) {
       $('end').hidden = $('folio').hidden = true;
     }
   }
-  if (S.mode === 'hook') { if (performance.now() - S.hookAt > CFG.idleDemoMs) startRun(true); return; }
   if (S.mode === 'run') {
     dt *= CFG.flightRate;
     const hold = S.holding;
@@ -1182,7 +1180,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = performance.now(); S.holding = false; activePointer = null; }
   else if (hiddenAt !== null) {
     const now = performance.now(), paused = now - hiddenAt;
-    S.last = now; S.hookAt += paused; S.stateAt += paused; hiddenAt = null;
+    S.last = now; S.stateAt += paused; hiddenAt = null;
   }
 });
 function frame(now) {
