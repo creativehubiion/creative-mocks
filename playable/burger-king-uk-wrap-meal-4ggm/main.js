@@ -8,7 +8,7 @@
      ?debug=1&bot=perfect|average|random|idle&seed=7    a scripted player plays (finishability only)
      ?sound=off             open with the sound off (checks, and a quiet look)
      ?count=off             no 3, 2, 1, GO before the round
-     ?open=howto | kv       open on the paused game with how to play (the default) | on the key visual start frame
+     ?open=kv | howto       open on the key visual start frame, then how to play over the paused game (the default) | straight on how to play
      ?perf=1                a frames-a-second read-out in the corner (for a phone test)
      ?sharp=off | on | drop start at 640 x 960 | start at twice that even on a small phone | force the drop back
    Sound starts with the first tap (browsers allow nothing sooner) and the button in the corner turns it off and on.
@@ -21,7 +21,9 @@
     round: 45,                 // seconds before the store comes anyway (35 before the pacing pass: the meal now takes about 23 s for a careful player)
     difficulty: 'normal',
     loadingMin: 700,           // ms the loading screen is always seen for, however fast the game arrives (Sanket, 9 Dec)
-    opening: 'howto',          // 'howto': no title page, the paused game with how to play over it (Sanket's choice, 9 Dec: "Use how-to opening"). 'kv': the key visual start frame (the client's ask; ?open=kv). The end frame is the key visual either way
+    opening: 'kv',             // THREE SCREENS (the client, 9 Dec: "a starting visual and an end frame featuring the KV with the price point highlighted"; D-007).
+                               // 'kv': the key visual start frame with £4.99 → a tap → how to play over the paused game → a tap → 3, 2, 1, GO.
+                               // 'howto': no start frame, straight on how to play (D-006, ?open=howto). The end frame is the key visual either way
     ctaUrl: '',                // the client's click-out address (question Q6). Empty: the button says so and goes nowhere.
     ctaWords: 'ORDER NOW',     // a placeholder: the button's words are the client's (Q6)
     mealName: 'CHICKEN TENDER WRAP MEAL',
@@ -52,7 +54,7 @@
       ${replay ? '<button class="kv-replay" type="button">PLAY AGAIN</button>' : ''}
       <div class="kv-legal">${CONFIG.legal}</div>`;
   };
-  kv($('#start'), { cta: 'TAP TO PLAY' });
+  kv($('#start'), { cta: 'TAP TO PLAY', ring: true });   // the price is the hero at the start too
   kv($('#end'), { cta: CONFIG.ctaWords, replay: true, ring: true });
 
   // ── the ticket ──
@@ -115,8 +117,9 @@
   // ── the three screens ──
   const show = (name) => { overlay.dataset.activeScene = name; if (scene) scene.reconcileAudio(); };
   const opening = ['kv', 'howto'].includes(q.get('open')) ? q.get('open') : CONFIG.opening;
-  // THE HOW-TO OPENING (an option, Sanket 9 Dec: "the paused game screen with howtoplay instruction directly instead of a title page").
-  // A round is made and held on its first frame; the tap lets it go, into the usual 3, 2, 1, GO. Play again goes straight to a new round.
+  // HOW TO PLAY (Sanket 9 Dec: "the paused game screen with howtoplay instruction directly instead of a title page").
+  // A round is made and held on its first frame with how to play over it; the tap lets it go, into the usual 3, 2, 1, GO.
+  // It comes after the key visual start frame (the default) or first (?open=howto). Play again goes straight to a new round.
   const howto = $('#howto');
   function openHowto() { if (!scene) return; startGame(); scene.pause(); overlay.dataset.howto = '1'; }
   function leaveHowto() { if (overlay.dataset.howto !== '1' || !scene) return; delete overlay.dataset.howto; scene._armAt = performance.now() + 140; scene.resume(); }   // the tap that lets it go is not also a steer
@@ -139,8 +142,8 @@
     if (scene) { scene.setDemoMode(true); scene.hideCastForEnd(); }
     const end = $('#end'); end.classList.remove('kv-in'); show('End'); void end.offsetWidth; end.classList.add('kv-in');
   }
-  $('#start').addEventListener('click', startGame);
-  addEventListener('keydown', (ev) => { if (ev.code !== 'Enter' && ev.code !== 'Space') return; if (overlay.dataset.activeScene === 'Splash') startGame(); else if (overlay.dataset.howto === '1') leaveHowto(); });   // a keyboard, or a remote's OK
+  $('#start').addEventListener('click', openHowto);   // the start frame's tap leads to how to play, not straight into the count
+  addEventListener('keydown', (ev) => { if (ev.code !== 'Enter' && ev.code !== 'Space') return; if (overlay.dataset.activeScene === 'Splash') openHowto(); else if (overlay.dataset.howto === '1') leaveHowto(); });   // a keyboard, or a remote's OK
   $('#end .kv-replay').addEventListener('click', startGame);
   $('#end .kv-cta').addEventListener('click', () => {
     if (/^https?:\/\//.test(CONFIG.ctaUrl)) { window.open(CONFIG.ctaUrl, '_blank', 'noopener'); return; }
@@ -192,7 +195,7 @@
         // and it fades. `ready` is set when the screen can be used, which is what the checks wait for.
         const ld = document.getElementById('loading'), wait = ld ? Math.max(0, CONFIG.loadingMin - (performance.now() - (window.__loadAt || 0))) : 0;
         if (window.__load) window.__load(1);
-        setTimeout(() => { if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 400); } document.documentElement.dataset.ready = '1'; }, wait);
+        setTimeout(() => { if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 400); } if (overlay.dataset.activeScene === 'Splash') $('#start').classList.add('kv-in'); document.documentElement.dataset.ready = '1'; }, wait);   // the start frame builds in as the loading screen fades
       };
       if (s.car) init(); else s.events.once('create', init);
     });

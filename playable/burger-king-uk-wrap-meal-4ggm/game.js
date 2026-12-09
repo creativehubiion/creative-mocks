@@ -638,7 +638,10 @@
       const steer = (l) => { const b = this.engine.lane; this.engine.steer(l); if (this.engine.lane !== b && !this._steered) { this._steered = true; if (window.PlayableTemplate && window.PlayableTemplate.showHint) window.PlayableTemplate.showHint(false); } };
       // shares of the stage's width: SWIPE the first step of a touch, AGAIN a later swipe in the same touch, DRAG each step of a drag (about one lane on screen).
       // FAST: stage-widths a second; quicker is a swipe, slower a drag. PAUSE: ms the finger must rest or crawl for a swipe to be over.
-      const SWIPE = 0.05, AGAIN = 0.07, DRAG = 0.24, FAST = 2.2, PAUSE = 90;
+      // Tuned for easier play on 9 Dec (Sanket: "tune the controls to work easier better, shorter swipe or drags should also switch lanes"):
+      // SWIPE 0.05 → 0.03 (about 12 px on a phone), AGAIN 0.07 → 0.035, DRAG 0.24 → 0.11 (about 43 px, under half a lane on screen), FAST 2.2 → 1.3,
+      // and SIDE: a move counts as sideways up to about 55° from level (it had to be under 45°), for a thumb's natural arc.
+      const SWIPE = 0.03, AGAIN = 0.035, DRAG = 0.11, FAST = 1.3, PAUSE = 90, SIDE = 0.7;
       const track = (ev) => ({ x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, px: ev.clientX, py: ev.clientY, pt: ev.timeStamp || performance.now(), dir: 0, fired: false, slow: 0, steps: 0, trail: [] });
       const swipe = (ev) => {
         if (!this._pressed) return;
@@ -649,24 +652,28 @@
         // Speed is read over the last 80 ms of the finger's trail, not from one event to the next: browsers hand moves over in uneven
         // bunches, and two bunched moves of a slow drag look like a swipe. After a rest (no trail left) the move itself is recent.
         // The trail starts again when the finger turns round: across a turn the net movement is nothing, which would read as resting.
-        { const turn = ev.clientX < d.px ? -1 : ev.clientX > d.px ? 1 : 0; if (turn && d.turn && turn !== d.turn) d.trail = []; if (turn) d.turn = turn; }
+        // A drag counts back from where the finger turned, not from where its last lane was given.
+        { const turn = ev.clientX < d.px ? -1 : ev.clientX > d.px ? 1 : 0; if (turn && d.turn && turn !== d.turn) { d.trail = []; d.x = d.px; d.y = d.py; } if (turn) d.turn = turn; }
         d.trail = d.trail.filter((p) => now - p[0] <= 80); const from = d.trail[0];
         const step = (ev.clientX - d.px) / w, span = from ? (ev.clientX - from[1]) / w : step, v = Math.abs(span) / (from ? Math.max(12, now - from[0]) / 1000 : Math.min(34, Math.max(4, gap)) / 1000), fromX = d.px, fromY = d.py;
         d.trail.push([d.pt, d.px]); if (d.trail.length > 12) d.trail.shift();
         d.px = ev.clientX; d.py = ev.clientY; d.pt = now;
-        if (d.dir && (gap >= PAUSE || (d.slow && now - d.slow >= PAUSE))) d.dir = 0;          // the finger stopped, or has crawled long enough: that swipe is over
+        // The swipe is over when the finger rested (a long gap with little travel in it) or has crawled long enough. A long gap with a big
+        // move in it is the phone stalling mid-swipe, not a rest: one swipe must never become two lanes because a frame was late.
+        if (d.dir && ((gap >= PAUSE && Math.abs(step) / (gap / 1000) < FAST * 0.5) || (d.slow && now - d.slow >= PAUSE))) d.dir = 0;
         if (v > FAST) {                                                          // swiping
           const dir = (span || step) < 0 ? -1 : 1;
           if (d.dir !== dir) { d.dir = dir; d.sx = fromX; d.sy = fromY; d.fired = false; }    // a new swipe: from rest, or the other way
-          d.slow = 0; d.x = ev.clientX; d.y = ev.clientY;                        // swipe travel is never drag travel
-          if (d.fired) return;                                                   // this swipe has had its lane, however far it goes on
+          d.slow = 0;
+          if (d.fired) { d.x = ev.clientX; d.y = ev.clientY; return; }           // this swipe has had its lane, however far it goes on (and its travel is never drag travel)
           const sx = (ev.clientX - d.sx) / w, sy = (ev.clientY - d.sy) / w;
-          if (Math.abs(sx) < (d.steps ? AGAIN : SWIPE) || Math.abs(sx) <= Math.abs(sy)) return;
-          d.fired = true; d.steps++; steer(this.engine.lane + dir); return;
+          if (Math.abs(sx) < (d.steps ? AGAIN : SWIPE) || Math.abs(sx) <= Math.abs(sy) * SIDE) return;
+          d.fired = true; d.steps++; d.x = ev.clientX; d.y = ev.clientY; steer(this.engine.lane + dir); return;
         }
-        if (d.dir) { if (!d.slow) d.slow = now; d.x = ev.clientX; d.y = ev.clientY; return; }   // the tail of a swipe, slowing down: not a drag yet
+        if (d.dir && d.fired) { if (!d.slow) d.slow = now; d.x = ev.clientX; d.y = ev.clientY; return; }   // the tail of a swipe that has had its lane, slowing down: not a drag yet
+        d.dir = 0;                                                               // a quick start that slowed before it was long enough is a drag: its travel counts
         const dx = (ev.clientX - d.x) / w, dy = (ev.clientY - d.y) / w;           // dragging
-        if (Math.abs(dx) < (d.steps ? DRAG : SWIPE) || (!d.steps && Math.abs(dx) <= Math.abs(dy))) return;   // not far enough yet, or (for the first step) more up-and-down than sideways
+        if (Math.abs(dx) < (d.steps ? DRAG : SWIPE) || (!d.steps && Math.abs(dx) <= Math.abs(dy) * SIDE)) return;   // not far enough yet, or (for the first step) more up-and-down than sideways
         d.steps++; d.x = ev.clientX; d.y = ev.clientY; steer(this.engine.lane + (dx < 0 ? -1 : 1));
       };
       this._onDown = (ev) => { this._pressed = true; this._rest = [ev.clientX, ev.clientY]; this._down = live() ? track(ev) : false; };

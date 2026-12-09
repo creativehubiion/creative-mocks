@@ -84,7 +84,7 @@
       midBar: [0.1, 0.3, 0.5],               // ... and the chance that obstacle is a barrier across two lanes, not a cone
       midLead: 0.6,                          // ... and the chance it stands in the lane this row's food is in
       hit: 54 },                             // px either side of a lane's middle that touches an obstacle: narrower than food, so a graze is forgiven
-    steer: 13, lean: 0.17,                   // how fast the runner crosses, and how far it leans
+    steer: 16, lean: 0.17,                   // how fast the runner crosses (16: about 0.08 s to a lane; it was 13, 9 Dec: snappier controls), and how far it leans
     slow: { k: 0.5, back: 1.3 },             // a bump: speed down by k, back in 1 / back seconds
     points: 10,
     finish: { duration: 2.4, hold: 0.24, far: 56 },   // seconds to the door, seconds at the door, and stride distance with the camera held
