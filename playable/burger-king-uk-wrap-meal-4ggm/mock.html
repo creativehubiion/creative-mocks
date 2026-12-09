@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Burger King · £4.99 Chicken Tender Wrap Meal · playable</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=kv3-1">
+<link rel="stylesheet" href="style.css?v=goal-1">
 </head>
 <body>
 <!-- THE LOADING SCREEN (Sanket, 9 Dec: "add a loading screen initially"). It is plain page, so it shows before the engine has
@@ -42,8 +42,10 @@
       </div>
       <div id="count" aria-hidden="true"><span class="c-say"></span><b class="c-num"></b></div>
       <div id="hint"><span id="hint-text">SWIPE TO COLLECT IN ANY ORDER</span></div>
-      <!-- the option with no title page (?open=howto): the round is held on its first frame with how to play over it -->
-      <div id="howto" role="button" tabindex="0" aria-label="How to play. Tap to play.">
+      <!-- how to play: after the start frame (or first, ?open=howto) the round is held on its first frame with the goal and how to play over it -->
+      <div id="howto" role="button" tabindex="0" aria-label="Fill your order: grab the wraps, fries and drinks to complete your £4.99 meal. Swipe left or right, dodge cones and barriers. Tap to play.">
+        <!-- THE GOAL (Sanket, 9 Dec: "lets ensure the player knows the idea of the game - ie. what they need to do!"): it points up at the order ticket, which pulses -->
+        <div class="ht-goal"><strong>FILL YOUR ORDER!</strong><span>Grab the wraps, fries and drinks to complete your £4.99 meal</span></div>
         <div class="ht-steps">
           <div class="ht-step"><div class="ht-pic ht-swipe" aria-hidden="true"><i></i><b></b><i></i></div><strong>SWIPE</strong><span>left or right</span></div>
           <div class="ht-step"><div class="ht-pic" aria-hidden="true"><img src="assets/fries.webp" alt=""><img src="assets/wrap.webp" alt=""><img src="assets/cup.webp" alt=""></div><strong>GRAB</strong><span>the whole meal</span></div>
@@ -67,10 +69,10 @@
 
 <script src="lib/phaser.min.js"></script>
 <script>__load(0.5);</script>
-<script src="engine.js?v=kv3-1"></script>
+<script src="engine.js?v=goal-1"></script>
 <script src="backdrop.js"></script>
-<script src="game.js?v=kv3-1"></script>
+<script src="game.js?v=goal-1"></script>
 <script>__load(0.58);</script>
-<script src="main.js?v=kv3-1"></script>
+<script src="main.js?v=goal-1"></script>
 </body>
 </html>
