@@ -47,7 +47,7 @@
       <img class="kv-cup" src="assets/cup.webp" alt="">
       <img class="kv-wrap" src="assets/wrap.webp" alt="">
       ${ring ? '<div class="kv-ring"></div>' : ''}${roundel}
-      <div class="kv-new">NEW</div>
+      <div class="kv-new"><span>NEW</span></div>
       <div class="kv-name">${CONFIG.mealName}</div>
       <div class="kv-tag"><img class="t-kind" src="assets/tag-kind.webp" alt="Kind"><img class="t-ofa" src="assets/tag-ofa.webp" alt="of a"><img class="t-huge" src="assets/tag-huge.webp" alt="huge"><img class="t-deal" src="assets/tag-deal.webp" alt="deal."><img class="t-logo" src="assets/logo.webp" alt="Burger King"></div>
       <button class="kv-cta" type="button">${cta}</button>
