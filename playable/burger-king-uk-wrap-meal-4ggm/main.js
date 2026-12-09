@@ -20,6 +20,7 @@
   const CONFIG = {
     round: 45,                 // seconds before the store comes anyway (35 before the pacing pass: the meal now takes about 23 s for a careful player)
     difficulty: 'normal',
+    loadingMin: 700,           // ms the loading screen is always seen for, however fast the game arrives (Sanket, 9 Dec)
     opening: 'howto',          // 'howto': no title page, the paused game with how to play over it (Sanket's choice, 9 Dec: "Use how-to opening"). 'kv': the key visual start frame (the client's ask; ?open=kv). The end frame is the key visual either way
     ctaUrl: '',                // the client's click-out address (question Q6). Empty: the button says so and goes nowhere.
     ctaWords: 'ORDER NOW',     // a placeholder: the button's words are the client's (Q6)
@@ -178,6 +179,7 @@
     }
     game.events.once('ready', () => {
       const s = game.scene.scenes[0];
+      if (window.__load) s.load.on('progress', (v) => window.__load(0.6 + v * 0.38));   // the loading screen's second half: the pictures and the sounds
       const init = () => {
         scene = s; window.__scene = s; s.hitCost = hitCost; s.countIn = countIn;
         s.applyConfig({ place: 'deal', timer: CONFIG.round, difficulty: CONFIG.difficulty, hazards: obstacles, sound: soundOn ? 'on' : 'off' });
@@ -186,7 +188,11 @@
         if (open === 'game') { startGame(); if (q.get('pose') === '1') s.poseForEdit(); }
         else if (open === 'end') showEnd();
         else if (opening === 'howto') openHowto();
-        document.documentElement.dataset.ready = '1';
+        // The loading screen lets go: its bar fills, it stays up until it has been seen for CONFIG.loadingMin in all, then taps pass through
+        // and it fades. `ready` is set when the screen can be used, which is what the checks wait for.
+        const ld = document.getElementById('loading'), wait = ld ? Math.max(0, CONFIG.loadingMin - (performance.now() - (window.__loadAt || 0))) : 0;
+        if (window.__load) window.__load(1);
+        setTimeout(() => { if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 400); } document.documentElement.dataset.ready = '1'; }, wait);
       };
       if (s.car) init(); else s.events.once('create', init);
     });

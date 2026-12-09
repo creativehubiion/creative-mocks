@@ -639,18 +639,24 @@
       // shares of the stage's width: SWIPE the first step of a touch, AGAIN a later swipe in the same touch, DRAG each step of a drag (about one lane on screen).
       // FAST: stage-widths a second; quicker is a swipe, slower a drag. PAUSE: ms the finger must rest or crawl for a swipe to be over.
       const SWIPE = 0.05, AGAIN = 0.07, DRAG = 0.24, FAST = 2.2, PAUSE = 90;
-      const track = (ev) => ({ x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, px: ev.clientX, py: ev.clientY, pt: ev.timeStamp || performance.now(), dir: 0, fired: false, slow: 0, steps: 0 });
+      const track = (ev) => ({ x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, px: ev.clientX, py: ev.clientY, pt: ev.timeStamp || performance.now(), dir: 0, fired: false, slow: 0, steps: 0, trail: [] });
       const swipe = (ev) => {
         if (!this._pressed) return;
         if (ev.pointerType === 'mouse' && ev.type === 'pointermove' && ev.buttons === 0) { this._pressed = false; this._down = false; return; }   // the button came up somewhere we did not hear it
         if (!live()) { this._down = false; this._rest = [ev.clientX, ev.clientY]; return; }   // held (the count-in): the touch will count from where the finger rests when play begins
         if (!this._down) this._down = track({ clientX: this._rest ? this._rest[0] : ev.clientX, clientY: this._rest ? this._rest[1] : ev.clientY, timeStamp: (ev.timeStamp || performance.now()) - 34 });
         const d = this._down, w = this._stage.getBoundingClientRect().width || 1, now = ev.timeStamp || performance.now(), gap = now - d.pt;
-        const step = (ev.clientX - d.px) / w, v = Math.abs(step) / (Math.min(34, Math.max(4, gap)) / 1000), fromX = d.px, fromY = d.py;   // a long gap means the finger was resting: the move itself is recent
+        // Speed is read over the last 80 ms of the finger's trail, not from one event to the next: browsers hand moves over in uneven
+        // bunches, and two bunched moves of a slow drag look like a swipe. After a rest (no trail left) the move itself is recent.
+        // The trail starts again when the finger turns round: across a turn the net movement is nothing, which would read as resting.
+        { const turn = ev.clientX < d.px ? -1 : ev.clientX > d.px ? 1 : 0; if (turn && d.turn && turn !== d.turn) d.trail = []; if (turn) d.turn = turn; }
+        d.trail = d.trail.filter((p) => now - p[0] <= 80); const from = d.trail[0];
+        const step = (ev.clientX - d.px) / w, span = from ? (ev.clientX - from[1]) / w : step, v = Math.abs(span) / (from ? Math.max(12, now - from[0]) / 1000 : Math.min(34, Math.max(4, gap)) / 1000), fromX = d.px, fromY = d.py;
+        d.trail.push([d.pt, d.px]); if (d.trail.length > 12) d.trail.shift();
         d.px = ev.clientX; d.py = ev.clientY; d.pt = now;
         if (d.dir && (gap >= PAUSE || (d.slow && now - d.slow >= PAUSE))) d.dir = 0;          // the finger stopped, or has crawled long enough: that swipe is over
         if (v > FAST) {                                                          // swiping
-          const dir = step < 0 ? -1 : 1;
+          const dir = (span || step) < 0 ? -1 : 1;
           if (d.dir !== dir) { d.dir = dir; d.sx = fromX; d.sy = fromY; d.fired = false; }    // a new swipe: from rest, or the other way
           d.slow = 0; d.x = ev.clientX; d.y = ev.clientY;                        // swipe travel is never drag travel
           if (d.fired) return;                                                   // this swipe has had its lane, however far it goes on

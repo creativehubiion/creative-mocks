@@ -6,9 +6,21 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Burger King · £4.99 Chicken Tender Wrap Meal · playable</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=hold-1">
+<link rel="stylesheet" href="style.css?v=load-2">
 </head>
 <body>
+<!-- THE LOADING SCREEN (Sanket, 9 Dec: "add a loading screen initially"). It is plain page, so it shows before the engine has
+     arrived. The bar's first half is the engine file: one large file with nothing to count, so the bar creeps towards 46% and jumps
+     to 50% when it lands (the marks between the scripts below). The second half is counted: the pictures and sounds (main.js).
+     It is always seen: the logo and bar show at once and stay at least 0.7 s (CONFIG.loadingMin in main.js), however fast the load
+     (Sanket, 9 Dec: "let loading Screen be visible for a few milliseconds"). -->
+<div id="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="ld-in"><img src="assets/logo.webp" alt="Burger King" fetchpriority="high"><div class="ld-bar"><i></i></div></div>
+</div>
+<script>window.__load = (function () { var el = document.getElementById('loading'), bar = el.querySelector('i'), now = 0;
+  window.__loadAt = performance.now();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { if (now < 0.5) { bar.style.transition = 'width 12s cubic-bezier(.1, .7, .2, 1)'; bar.style.width = '46%'; } }); });   // the creep while the engine file comes down
+  return function (p) { if (!(p > now)) return; now = Math.min(1, p); if (now >= 0.5) bar.style.transition = ''; bar.style.width = Math.max(now * 100, parseFloat(getComputedStyle(bar).width) / (bar.parentNode.clientWidth || 1) * 100 || 0).toFixed(1) + '%'; el.setAttribute('aria-valuenow', String(Math.round(now * 100))); }; })(); __load(0.04);</script>
 <div id="stage">
   <div id="phaser-host"></div>
 
@@ -54,9 +66,11 @@
 </div>
 
 <script src="lib/phaser.min.js"></script>
-<script src="engine.js?v=hold-1"></script>
+<script>__load(0.5);</script>
+<script src="engine.js?v=load-2"></script>
 <script src="backdrop.js"></script>
-<script src="game.js?v=hold-1"></script>
-<script src="main.js?v=hold-1"></script>
+<script src="game.js?v=load-2"></script>
+<script>__load(0.58);</script>
+<script src="main.js?v=load-2"></script>
 </body>
 </html>

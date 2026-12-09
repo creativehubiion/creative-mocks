@@ -8,6 +8,14 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--yellow); touch-action: none; user-select: none; -webkit-user-select: none; }
 #stage { position: absolute; left: 50%; top: 50%; width: 640px; height: 960px; transform-origin: 50% 50%; overflow: hidden; background: var(--yellow); font-family: 'Flame', system-ui, sans-serif; font-weight: 700; color: var(--brown); }
 #phaser-host, #dom-overlay { position: absolute; inset: 0; }
+/* ── the loading screen: the whole window in the page's yellow, the logo and a bar in the middle. Sizes follow the game's 2:3 shape (--u is 1% of its width). ── */
+#loading { --u: min(1vw, 0.6667vh); position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--yellow); transition: opacity .22s ease-out; }
+#loading .ld-in { display: grid; justify-items: center; gap: calc(var(--u) * 6); opacity: 0; animation: ld-in .15s ease-out forwards; }   /* shown at once; main.js keeps it up at least CONFIG.loadingMin */
+#loading img { width: calc(var(--u) * 30); height: auto; display: block; }
+#loading .ld-bar { width: calc(var(--u) * 46); height: calc(var(--u) * 3.4); border-radius: calc(var(--u) * 2); background: rgba(79, 24, 19, .18); box-shadow: inset 0 0 0 calc(var(--u) * .5) var(--brown); overflow: hidden; }
+#loading .ld-bar i { display: block; width: 0; height: 100%; background: var(--brown); border-radius: inherit; transition: width .25s ease-out; }
+#loading.done { opacity: 0; pointer-events: none; }
+
 #phaser-host canvas { display: block; width: 640px; height: 960px; }
 #dom-overlay { pointer-events: none; }
 #dom-overlay [data-scene] { display: none; }
@@ -136,6 +144,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--yellow
 @keyframes gone { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes nudge { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
 @keyframes swipe { 0%, 12% { transform: translateX(-150px); } 44%, 56% { transform: translateX(150px); } 88%, 100% { transform: translateX(-150px); } }
+@keyframes ld-in { to { opacity: 1; } }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
 @keyframes ring { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.45); opacity: 0; } }
 @keyframes cta { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
