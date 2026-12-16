@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Betway Playable</title>
+  <meta name="description" content="Spin the roulette and play responsibly — Betway playable ad." />
+
+  <!-- Icons -->
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+
+  <!-- Open Graph (absolute URLs required by LinkedIn / Slack / WhatsApp / Facebook scrapers) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Betway" />
+  <meta property="og:url" content="https://betway-playable.vercel.app/" />
+  <meta property="og:title" content="Betway Playable" />
+  <meta property="og:description" content="Spin the roulette and play responsibly — Betway playable ad." />
+  <meta property="og:image" content="https://betway-playable.vercel.app/thumbnail.jpg" />
+  <meta property="og:image:secure_url" content="https://betway-playable.vercel.app/thumbnail.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="650" />
+  <meta property="og:image:height" content="433" />
+  <meta property="og:image:alt" content="Betway" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Betway Playable" />
+  <meta name="twitter:description" content="Spin the roulette and play responsibly — Betway playable ad." />
+  <meta name="twitter:image" content="https://betway-playable.vercel.app/thumbnail.jpg" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: rgba(255, 255, 255, 0.87);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* A definite, viewport-limited 2:3 frame avoids an initial zero-size
+       flex/aspect-ratio calculation in embedded browser hosts. */
+    #app {
+      position: relative;
+      width: min(100vw, 66.666667vh);
+      height: min(100vh, 150vw);
+      flex: 0 0 auto;
+    }
+
+    /* Local Betway webfont loaded dynamically in main.js via window.trackingPath */
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 320 / 480;
+    }
+
+    canvas {
+      display: block;
+      aspect-ratio: 320 / 480;
+    }
+
+    .dummy {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dummy p {
+      opacity: 1;
+    }
+
+    #ctabtn {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      border: 0;
+      background: transparent;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    #sound-control:focus-visible {
+      opacity: 1 !important;
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+
+    #ctabtn:focus-visible {
+      opacity: 1;
+      outline: 3px solid white;
+      outline-offset: 3px;
+      background: transparent;
+    }
+
+    canvas {
+      background: transparent;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index.js?rev=75d15536415f"></script>
+</head>
+
+<body>
+  <div class="dummy">
+    <p>Hello</p>
+    <p>Hello</p>
+    <p>Hello</p>
+    <p>Hello</p>
+  </div>
+
+  <button id="ctabtn" type="button" aria-label="Visit Betway" tabindex="-1" disabled></button>
+
+  <div id="app">
+    <div id="game-container"></div>
+  </div>
+
+  <script>
+    window.option = "";
+    window.bottomtext = "";
+    window.trackingPath = "./assets/";
+    // TODO(delivery): switch staging-dmp-producer.iion.io to production tracker
+    // and confirm GDPR/consent macros + campaign_id mapping per network with ad ops.
+    window.trackingType = "";
+    if (location.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].includes(location.hostname)) {
+      window.trackingType = "";
+    }
+    window.setTracker = "";//"%%CLICK_URL_UNESC%%";
+    // TODO(delivery): replace with client's final country landing page + campaign params.
+    window.landingPageUrl = "";
+  </script>
+</body>
+
+</html>
