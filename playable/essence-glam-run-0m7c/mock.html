@@ -332,9 +332,9 @@ var pillarSideTex=ctex(256,256,function(g,w,h){g.fillStyle='#121115';g.fillRect(
 function drawSide(){var c=pillarSideTex.image,g=c.getContext('2d'),w=c.width,h=c.height;
   var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1c1b20');gr.addColorStop(1,'#0b0a0d');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='#d9d9de';g.fillRect(0,0,w,5);
-  if(logoImg.naturalWidth){var lw=130,lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;g.globalAlpha=.85;g.drawImage(logoImg,(w-lw)/2,26,lw,lh);g.globalAlpha=1}
+  /* no essence wordmark round the side: the e cap on top is enough (owner) */
   pillarSideTex.needsUpdate=true}
-onLogo(drawSide);
+drawSide();
 var tileTex=ctex(256,256,function(g,w,h){
   for(var y=0;y<4;y++)for(var x=0;x<4;x++){var v=30;g.fillStyle='rgb('+(v+2)+','+(v+1)+','+(v+5)+')';g.fillRect(x*64+1.5,y*64+1.5,61,61)}
 });tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;
